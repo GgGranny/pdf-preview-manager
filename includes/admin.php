@@ -577,13 +577,39 @@ function ppm_render_pdf_list_page( $pdfs ) {
 
                                 <!-- Delete -->
 
+                                <?php
+
+                                $delete_url = add_query_arg(
+                                    array(
+                                        'page'   => 'pdf-preview-manager',
+                                        'action' => 'delete',
+                                        'pdf_id' => absint( $pdf_id ),
+                                    ),
+                                    admin_url( 'admin.php' )
+                                );
+
+                                $delete_url = wp_nonce_url(
+                                    $delete_url,
+                                    'ppm_delete_pdf_' . absint( $pdf_id )
+                                );
+
+                                ?>
+
+                                <!-- <a
+                                    href="<?php echo esc_url( $delete_url ); ?>"
+                                    class="button button-small"
+                                    style="color:#b32d2e;"
+                                    onclick="return confirm('Are you sure you want to delete this PDF?');"
+                                >
+                                    Delete
+                                </a> -->
                                 <a
                                     href="<?php echo esc_url(
                                         wp_nonce_url(
                                             admin_url(
-                                                'admin.php?page=pdf-preview-manager&action=delete&pdf_id=' . $pdf_id
+                                                'admin.php?page=pdf-preview-manager&action=delete&pdf_id=' . absint( $pdf_id )
                                             ),
-                                            'ppm_delete_pdf_' . $pdf_id
+                                            'ppm_delete_pdf_' . absint( $pdf_id )
                                         )
                                     ); ?>"
                                     class="button button-small"
@@ -1448,57 +1474,51 @@ add_action(
 function ppm_delete_pdf() {
 
     /*
-     * Make sure this is the delete action
+     * Only handle our delete action.
      */
-
     if (
         ! isset( $_GET['action'] ) ||
-        $_GET['action'] !== 'delete'
+        'delete' !== sanitize_key( $_GET['action'] )
     ) {
         return;
     }
 
 
     /*
-     * Get PDF ID
+     * Get PDF attachment ID.
      */
-
     $pdf_id = isset( $_GET['pdf_id'] )
         ? absint( $_GET['pdf_id'] )
         : 0;
 
 
+    /*
+     * Stop if no valid PDF ID.
+     */
     if ( ! $pdf_id ) {
         return;
     }
 
 
     /*
-     * Permission check
+     * Permission check.
      */
-
-    if (
-        ! current_user_can(
-            'manage_options'
-        )
-    ) {
-        return;
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_die( 'You do not have permission to delete PDFs.' );
     }
 
 
     /*
-     * Verify nonce
+     * Verify nonce.
      */
-
     check_admin_referer(
         'ppm_delete_pdf_' . $pdf_id
     );
 
 
     /*
-     * Get existing PDFs
+     * Get saved PDFs.
      */
-
     $pdfs = get_option(
         'ppm_pdf_data',
         array()
@@ -1506,35 +1526,67 @@ function ppm_delete_pdf() {
 
 
     /*
-     * Remove selected PDF
+     * Make sure the option contains an array.
      */
+    if ( ! is_array( $pdfs ) ) {
+        $pdfs = array();
+    }
 
-    $pdfs = array_filter(
-        $pdfs,
-        function ( $pdf ) use ( $pdf_id ) {
 
-            return ! (
-                isset( $pdf['id'] ) &&
-                absint( $pdf['id'] ) === $pdf_id
-            );
+    /*
+     * Find and remove ONLY the matching PDF.
+     */
+    $found = false;
 
+    foreach ( $pdfs as $index => $pdf ) {
+
+        if ( ! is_array( $pdf ) ) {
+            continue;
         }
-    );
+
+
+        if (
+            isset( $pdf['id'] ) &&
+            absint( $pdf['id'] ) === $pdf_id
+        ) {
+
+            unset( $pdfs[ $index ] );
+
+            $found = true;
+
+            break;
+        }
+    }
 
 
     /*
-     * Re-index array
+     * PDF wasn't found.
      */
+    if ( ! $found ) {
 
-    $pdfs = array_values(
-        $pdfs
-    );
+        wp_safe_redirect(
+            add_query_arg(
+                array(
+                    'page'       => 'pdf-preview-manager',
+                    'ppm_status' => 'not_found',
+                ),
+                admin_url( 'admin.php' )
+            )
+        );
+
+        exit;
+    }
 
 
     /*
-     * Save updated list
+     * Re-index the array.
      */
+    $pdfs = array_values( $pdfs );
 
+
+    /*
+     * Save the remaining PDFs.
+     */
     update_option(
         'ppm_pdf_data',
         $pdfs
@@ -1542,9 +1594,8 @@ function ppm_delete_pdf() {
 
 
     /*
-     * Redirect back to All PDFs
+     * Redirect back to All PDFs.
      */
-
     wp_safe_redirect(
         add_query_arg(
             array(
