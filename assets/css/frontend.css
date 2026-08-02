@@ -1,274 +1,1265 @@
-/* =========================================
+/* =========================================================
+   PDF PREVIEW MANAGER
+   GLOBAL VARIABLES
+========================================================= */
+
+:root {
+
+    /* ---------- Colors ---------- */
+
+    --ppm-primary: #621430;
+    --ppm-primary-dark: #621430;
+    --ppm-primary-light: #e8efeb;
+
+    --ppm-white: #ffffff;
+    --ppm-black: #111111;
+
+    --ppm-text: #222222;
+    --ppm-text-muted: #666666;
+
+    --ppm-border: #e2e2e2;
+    --ppm-border-dark: #cccccc;
+
+    --ppm-background: #f5f6f5;
+    --ppm-card-background: #ffffff;
+
+    --ppm-danger: #c62828;
+
+    /* ---------- Shadows ---------- */
+
+    --ppm-shadow-sm:
+        0 4px 15px rgba(0, 0, 0, 0.06);
+
+    --ppm-shadow-md:
+        0 8px 25px rgba(0, 0, 0, 0.10);
+
+    --ppm-shadow-modal:
+        0 20px 60px rgba(0, 0, 0, 0.25);
+
+    /* ---------- Border Radius ---------- */
+
+    --ppm-radius-sm: 5px;
+    --ppm-radius-md: 8px;
+    --ppm-radius-lg: 12px;
+
+}
+
+
+/* =========================================================
    PDF GRID
-========================================= */
+========================================================= */
 
 .ppm-pdf-list {
+
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
     gap: 24px;
+
     width: 100%;
+
 }
 
 
-/* =========================================
+/* =========================================================
    PDF CARD
-========================================= */
+========================================================= */
 
 .ppm-pdf-card {
+
     display: flex;
+
     flex-direction: column;
+
     height: 100%;
-    background: #ffffff;
-    border: 1px solid #e5e5e5;
-    border-radius: 12px;
+
+    background:
+        var(--ppm-card-background);
+
+    border:
+        1px solid var(--ppm-border);
+
+    border-radius:
+        var(--ppm-radius-lg);
+
     overflow: hidden;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    box-shadow:
+        var(--ppm-shadow-sm);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+
 }
+
 
 .ppm-pdf-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+
+    transform:
+        translateY(-3px);
+
+    box-shadow:
+        var(--ppm-shadow-md);
+
 }
 
 
-/* =========================================
+/* =========================================================
    PDF THUMBNAIL
-========================================= */
+========================================================= */
 
 .ppm-pdf-thumbnail {
+
     display: flex;
+
     align-items: center;
+
     justify-content: center;
+
     min-height: 180px;
+
     padding: 30px;
-    background: #f5f5f5;
+
+    background:
+        var(--ppm-background);
+
 }
 
 
-/* =========================================
+/* =========================================================
    PDF ICON
-========================================= */
+========================================================= */
 
 .ppm-pdf-icon {
+
     position: relative;
+
     display: flex;
+
     align-items: flex-end;
+
     justify-content: center;
+
     width: 85px;
+
     height: 105px;
+
     padding-bottom: 18px;
-    background: #ffffff;
-    border: 2px solid #d8d8d8;
-    border-radius: 6px;
-    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
+
+    background:
+        var(--ppm-white);
+
+    border:
+        2px solid var(--ppm-border-dark);
+
+    border-radius:
+        var(--ppm-radius-sm);
+
+    box-shadow:
+        var(--ppm-shadow-sm);
+
 }
 
 
-/* Folded corner */
+/* =========================================================
+   FOLDED CORNER
+========================================================= */
 
 .ppm-pdf-icon::before {
+
     content: "";
+
     position: absolute;
+
     top: -2px;
+
     right: -2px;
+
     width: 25px;
+
     height: 25px;
-    background: #f5f5f5;
-    border-left: 2px solid #d8d8d8;
-    border-bottom: 2px solid #d8d8d8;
-    border-radius: 0 6px 0 6px;
+
+    background:
+        var(--ppm-background);
+
+    border-left:
+        2px solid var(--ppm-border-dark);
+
+    border-bottom:
+        2px solid var(--ppm-border-dark);
+
+    border-radius:
+        0 6px 0 6px;
+
 }
 
 
-/* PDF text */
+/* =========================================================
+   PDF ICON TEXT
+========================================================= */
 
 .ppm-pdf-icon-text {
+
     font-size: 15px;
+
     font-weight: 700;
+
     letter-spacing: 1px;
-    color: #c62828;
+
+    color:
+        var(--ppm-danger);
+
 }
 
 
-/* =========================================
+/* =========================================================
    CARD CONTENT
-========================================= */
+========================================================= */
 
 .ppm-pdf-card-content {
+
     display: flex;
+
     flex-direction: column;
+
     flex: 1;
+
     padding: 22px;
+
 }
 
+
+/* =========================================================
+   PDF TITLE
+========================================================= */
 
 .ppm-pdf-title {
-    margin: 0 0 10px;
+
+    margin:
+        0 0 10px;
+
+    color:
+        var(--ppm-text);
+
     font-size: 20px;
+
     line-height: 1.3;
+
 }
 
+
+/* =========================================================
+   PDF DESCRIPTION
+========================================================= */
 
 .ppm-pdf-description {
-    margin: 0 0 20px;
-    color: #666;
+
+    margin:
+        0 0 20px;
+
+    color:
+        var(--ppm-text-muted);
+
     font-size: 14px;
+
     line-height: 1.6;
+
 }
 
 
-/* =========================================
+/* =========================================================
+   CARD ACTIONS
+========================================================= */
+
+.ppm-pdf-actions {
+
+    display: flex;
+
+    gap: 10px;
+
+    margin-top: auto;
+
+    flex-wrap: wrap;
+
+}
+
+
+/* =========================================================
+   PREVIEW + DOWNLOAD BUTTON BASE
+========================================================= */
+
+.ppm-preview-btn,
+.ppm-download-btn {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 42px;
+
+    padding:
+        10px 16px;
+
+    border-radius:
+        var(--ppm-radius-sm);
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    line-height: 1.2;
+
+    text-decoration: none;
+
+    box-sizing: border-box;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+
+}
+
+
+/* =========================================================
    PREVIEW BUTTON
-========================================= */
+========================================================= */
 
 .ppm-preview-btn {
-    width: 100%;
-    margin-top: auto;
-    padding: 11px 18px;
-    border: none;
-    border-radius: 6px;
-    background: #406250;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s ease;
+
+    flex: 1;
+
+    border:
+        1px solid var(--ppm-primary);
+
+    background:
+        var(--ppm-primary);
+
+    color:
+        var(--ppm-white);
+
 }
 
 
 .ppm-preview-btn:hover {
-    background: #314d3e;
+
+    background:
+        var(--ppm-primary-dark);
+
+    border-color:
+        var(--ppm-primary-dark);
+
+    color:
+        var(--ppm-white);
+
+    transform:
+        translateY(-1px);
+
 }
 
 
-/* =========================================
-   PDF PREVIEW
-========================================= */
+/* =========================================================
+   DOWNLOAD BUTTON
+========================================================= */
 
-.ppm-pdf-preview-container {
-    margin-top: 20px;
+.ppm-download-btn {
+
+    flex: 1;
+
+    border:
+        1px solid var(--ppm-primary);
+
+    background:
+        var(--ppm-white);
+
+    color:
+        var(--ppm-primary);
+
 }
 
+
+.ppm-download-btn:hover {
+
+    background:
+        var(--ppm-primary-light);
+
+    color:
+        var(--ppm-primary-dark);
+
+    border-color:
+        var(--ppm-primary-dark);
+
+}
+
+
+/* =========================================================
+   SINGLE PDF PAGE
+========================================================= */
+
+.ppm-single-pdf {
+
+    width: 100%;
+
+    max-width: 1100px;
+
+    margin:
+        40px auto;
+
+}
+
+
+/* =========================================================
+   BACK BUTTON
+========================================================= */
+
+.ppm-back-button {
+
+    display: inline-block;
+
+    margin-bottom: 25px;
+
+    color:
+        var(--ppm-primary);
+
+    text-decoration: none;
+
+    font-weight: 600;
+
+}
+
+
+.ppm-back-button:hover {
+
+    color:
+        var(--ppm-primary-dark);
+
+}
+
+
+/* =========================================================
+   SINGLE PDF HEADER
+========================================================= */
+
+.ppm-single-pdf-header {
+
+    margin-bottom: 30px;
+
+}
+
+
+.ppm-single-pdf-header h1 {
+
+    margin:
+        0 0 10px;
+
+    color:
+        var(--ppm-text);
+
+}
+
+
+.ppm-single-pdf-header p {
+
+    margin: 0;
+
+    color:
+        var(--ppm-text-muted);
+
+    line-height: 1.6;
+
+}
+
+
+/* =========================================================
+   PDF VIEWER
+========================================================= */
 
 .ppm-pdf-viewer {
+
     width: 100%;
-    background: #f1f1f1;
-    border: 1px solid #ddd;
-    border-radius: 10px;
+
+    background:
+        var(--ppm-background);
+
+    border:
+        1px solid var(--ppm-border);
+
+    border-radius:
+        var(--ppm-radius-lg);
+
     overflow: hidden;
+
 }
 
 
-/* =========================================
-   TOOLBAR
-========================================= */
+/* =========================================================
+   PDF TOOLBAR
+========================================================= */
 
 .ppm-pdf-toolbar {
+
     display: flex;
+
     align-items: center;
+
     justify-content: center;
+
     gap: 20px;
+
     padding: 12px;
-    background: #ffffff;
-    border-bottom: 1px solid #ddd;
+
+    background:
+        var(--ppm-white);
+
+    border-bottom:
+        1px solid var(--ppm-border);
+
 }
 
 
 .ppm-pdf-toolbar button {
-    padding: 8px 16px;
-    border: 1px solid #ccc;
-    background: #ffffff;
-    border-radius: 5px;
+
+    padding:
+        8px 16px;
+
+    border:
+        1px solid var(--ppm-border-dark);
+
+    background:
+        var(--ppm-white);
+
+    color:
+        var(--ppm-text);
+
+    border-radius:
+        var(--ppm-radius-sm);
+
     cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+
 }
 
 
 .ppm-pdf-toolbar button:hover {
-    background: #f0f0f0;
+
+    background:
+        var(--ppm-primary-light);
+
+    border-color:
+        var(--ppm-primary);
+
 }
 
 
-/* =========================================
-   CANVAS
-========================================= */
+/* =========================================================
+   PDF CANVAS CONTAINER
+========================================================= */
 
 .ppm-pdf-canvas-container {
+
     width: 100%;
+
     padding: 30px;
+
     overflow: auto;
+
     text-align: center;
+
+    box-sizing: border-box;
+
 }
 
+
+/* =========================================================
+   PDF CANVAS
+========================================================= */
 
 .ppm-pdf-canvas {
+
     max-width: 100%;
+
     height: auto;
-    background: #ffffff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+
+    background:
+        var(--ppm-white);
+
+    box-shadow:
+        var(--ppm-shadow-sm);
+
 }
 
 
-/* =========================================
+/* =========================================================
+   PDF PREVIEW MODAL
+========================================================= */
+
+.ppm-preview-modal {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 999999;
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+
+    box-sizing: border-box;
+
+}
+
+
+/* =========================================================
+   MODAL OPEN
+========================================================= */
+
+.ppm-preview-modal.is-open {
+
+    display: flex;
+
+}
+
+
+/* =========================================================
+   MODAL OVERLAY
+========================================================= */
+
+.ppm-preview-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    /*
+     * Transparent as requested.
+     * This keeps the overlay clickable
+     * without darkening the page.
+     */
+
+    background:
+        transparent;
+
+}
+
+
+/* =========================================================
+   MODAL DIALOG
+========================================================= */
+
+.ppm-preview-dialog {
+
+    position: relative;
+
+    z-index: 2;
+
+    width:
+        min(560px, 90vw);
+
+    height:
+        min(650px, 88vh);
+
+    background:
+        var(--ppm-white);
+
+    border-radius:
+        var(--ppm-radius-lg);
+
+    overflow: hidden;
+
+    display: flex;
+
+    flex-direction: column;
+
+    box-shadow:
+        var(--ppm-shadow-modal);
+
+}
+
+
+/* =========================================================
+   MODAL HEADER
+========================================================= */
+
+.ppm-preview-header {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding:
+        16px 20px;
+
+    background:
+        var(--ppm-white);
+
+    border-bottom:
+        1px solid var(--ppm-border);
+
+}
+
+
+/* =========================================================
+   HEADER CONTENT
+========================================================= */
+
+.ppm-preview-header-content {
+
+    flex: 1;
+
+    min-width: 0;
+
+}
+
+
+/* =========================================================
+   MODAL TITLE
+========================================================= */
+
+.ppm-preview-header h3 {
+
+    margin:
+        0 0 5px;
+
+    color:
+        var(--ppm-text);
+
+    font-size: 18px;
+
+    line-height: 1.3;
+
+}
+
+
+/* =========================================================
+   MODAL DESCRIPTION
+========================================================= */
+
+.ppm-preview-description {
+
+    margin: 0;
+
+    color:
+        var(--ppm-text-muted);
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+}
+
+
+/* =========================================================
+   CLOSE BUTTON
+========================================================= */
+
+.ppm-preview-close {
+
+    flex-shrink: 0;
+
+    border: none;
+
+    background: transparent;
+
+    color:
+        var(--ppm-text);
+
+    font-size: 26px;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    padding:
+        0 4px;
+
+    transition:
+        color 0.2s ease;
+
+}
+
+
+.ppm-preview-close:hover {
+
+    color:
+        var(--ppm-primary);
+
+}
+
+
+/* =========================================================
+   MODAL PDF BODY
+========================================================= */
+
+.ppm-preview-body {
+
+    flex: 1;
+
+    min-height: 0;
+
+    overflow: auto;
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: center;
+
+    padding: 18px;
+
+    background:
+        var(--ppm-background);
+
+    position: relative;
+
+    box-sizing: border-box;
+
+}
+
+
+/* =========================================================
+   MODAL PDF CANVAS
+========================================================= */
+
+#ppm-preview-canvas {
+
+    display: block;
+
+    width: auto;
+
+    /*
+     * Keep PDF smaller than the modal.
+     */
+
+    max-width: 75%;
+
+    max-height: 390px;
+
+    height: auto;
+
+    background:
+        var(--ppm-white);
+
+    box-shadow:
+        var(--ppm-shadow-sm);
+
+}
+
+
+/* =========================================================
+   MODAL LOADING
+========================================================= */
+
+.ppm-preview-loading {
+
+    position: absolute;
+
+    top: 20px;
+
+    left: 0;
+
+    right: 0;
+
+    text-align: center;
+
+    color:
+        var(--ppm-text-muted);
+
+    font-size: 14px;
+
+}
+
+
+/* =========================================================
+   MODAL TOOLBAR
+========================================================= */
+
+.ppm-preview-toolbar {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 12px;
+
+    padding:
+        10px 15px;
+
+    background:
+        var(--ppm-white);
+
+    border-top:
+        1px solid var(--ppm-border);
+
+    border-bottom:
+        1px solid var(--ppm-border);
+
+}
+
+
+/* =========================================================
+   MODAL TOOLBAR BUTTONS
+========================================================= */
+
+.ppm-preview-toolbar button {
+
+    padding:
+        6px 12px;
+
+    border:
+        1px solid var(--ppm-border-dark);
+
+    background:
+        var(--ppm-white);
+
+    color:
+        var(--ppm-text);
+
+    border-radius:
+        var(--ppm-radius-sm);
+
+    cursor: pointer;
+
+    font-size: 13px;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+
+}
+
+
+.ppm-preview-toolbar button:hover {
+
+    background:
+        var(--ppm-primary-light);
+
+    border-color:
+        var(--ppm-primary);
+
+}
+
+
+.ppm-preview-toolbar button:disabled {
+
+    opacity: 0.45;
+
+    cursor: not-allowed;
+
+}
+
+
+/* =========================================================
+   PAGE INFORMATION
+========================================================= */
+
+.ppm-modal-page-info {
+
+    min-width: 75px;
+
+    text-align: center;
+
+    color:
+        var(--ppm-text-muted);
+
+    font-size: 13px;
+
+}
+
+
+/* =========================================================
+   MODAL FOOTER
+========================================================= */
+
+.ppm-preview-footer {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding:
+        12px 20px;
+
+    background:
+        var(--ppm-white);
+
+    border-top:
+        1px solid var(--ppm-border);
+
+}
+
+
+/* =========================================================
+   MODAL DOWNLOAD
+========================================================= */
+
+.ppm-modal-download {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding:
+        8px 18px;
+
+    background:
+        var(--ppm-primary);
+
+    color:
+        var(--ppm-white);
+
+    border:
+        1px solid var(--ppm-primary);
+
+    border-radius:
+        var(--ppm-radius-sm);
+
+    text-decoration: none;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+
+}
+
+
+.ppm-modal-download:hover {
+
+    background:
+        var(--ppm-primary-dark);
+
+    border-color:
+        var(--ppm-primary-dark);
+
+    color:
+        var(--ppm-white);
+
+}
+
+
+/* =========================================================
    TABLET
-========================================= */
+========================================================= */
 
 @media (max-width: 900px) {
 
     .ppm-pdf-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
     }
 
 }
 
 
-/* =========================================
+/* =========================================================
    MOBILE
-========================================= */
+========================================================= */
 
 @media (max-width: 600px) {
 
+    /* ---------- Grid ---------- */
+
     .ppm-pdf-list {
-        grid-template-columns: 1fr;
+
+        grid-template-columns:
+            1fr;
+
+        gap: 18px;
+
     }
+
+
+    /* ---------- Thumbnail ---------- */
 
     .ppm-pdf-thumbnail {
+
         min-height: 150px;
+
+        padding: 25px;
+
     }
+
+
+    /* ---------- Card ---------- */
+
+    .ppm-pdf-card-content {
+
+        padding: 18px;
+
+    }
+
+
+    .ppm-pdf-title {
+
+        font-size: 18px;
+
+    }
+
+
+    /* ---------- Actions ---------- */
+
+    .ppm-pdf-actions {
+
+        flex-direction: column;
+
+    }
+
+
+    .ppm-preview-btn,
+    .ppm-download-btn {
+
+        width: 100%;
+
+        flex: none;
+
+    }
+
+
+    /* ---------- Single PDF ---------- */
+
+    .ppm-single-pdf {
+
+        margin:
+            25px auto;
+
+    }
+
 
     .ppm-pdf-canvas-container {
+
         padding: 10px;
+
     }
 
-}
+
+    /* ---------- Modal ---------- */
+
+    .ppm-preview-modal {
+
+        padding: 10px;
+
+    }
 
 
-.ppm-single-pdf {
-    width: 100%;
-    max-width: 1100px;
-    margin: 40px auto;
-}
+    .ppm-preview-dialog {
 
-.ppm-back-button {
-    display: inline-block;
-    margin-bottom: 25px;
-    text-decoration: none;
-    font-weight: 600;
-}
+        width: 94vw;
 
-.ppm-single-pdf-header {
-    margin-bottom: 30px;
-}
+        height: 88vh;
 
-.ppm-single-pdf-header h1 {
-    margin-bottom: 10px;
-}
+    }
 
-.ppm-single-pdf-header p {
-    color: #666;
-    line-height: 1.6;
-}
 
-.ppm-single-pdf .ppm-pdf-viewer {
-    width: 100%;
+    /* ---------- Modal Header ---------- */
+
+    .ppm-preview-header {
+
+        padding:
+            13px 15px;
+
+    }
+
+
+    .ppm-preview-header h3 {
+
+        font-size: 16px;
+
+    }
+
+
+    .ppm-preview-description {
+
+        font-size: 12px;
+
+    }
+
+
+    /* ---------- Modal Body ---------- */
+
+    .ppm-preview-body {
+
+        padding: 12px;
+
+    }
+
+
+    #ppm-preview-canvas {
+
+        max-width: 82%;
+
+        max-height: 340px;
+
+    }
+
+
+    /* ---------- Modal Toolbar ---------- */
+
+    .ppm-preview-toolbar {
+
+        gap: 7px;
+
+        padding: 8px;
+
+    }
+
+
+    .ppm-preview-toolbar button {
+
+        padding:
+            6px 9px;
+
+        font-size: 12px;
+
+    }
+
+
+    .ppm-modal-page-info {
+
+        min-width: 60px;
+
+        font-size: 12px;
+
+    }
+
+
+    /* ---------- Modal Footer ---------- */
+
+    .ppm-preview-footer {
+
+        padding:
+            10px 15px;
+
+    }
+
 }

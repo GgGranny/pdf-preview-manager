@@ -50,25 +50,7 @@ add_action(
     'ppm_enqueue_pdfjs'
 );
 
-add_action(
-    'wp_enqueue_scripts',
-    'ppm_enqueue_pdfjs'
-);
 
-function ppm_make_frontend_script_module(
-    $tag,
-    $handle,
-    $src
-) {
-
-    if ( 'ppm-frontend-script' !== $handle ) {
-        return $tag;
-    }
-
-    return '<script type="module" src="' .
-        esc_url( $src ) .
-        '"></script>';
-}
 
 /**
  * PDF Preview Shortcode
@@ -173,12 +155,28 @@ function ppm_pdf_preview_shortcode() {
                     <?php endif; ?>
 
 
-                    <a
-                        href="<?php echo esc_url( $preview_url ); ?>"
-                        class="ppm-preview-btn"
+                    <div class="ppm-pdf-actions">
+
+                    <button
+                        type="button"
+                        class="ppm-preview-btn ppm-open-preview"
+                        data-pdf-url="<?php echo esc_url( $pdf_url ); ?>"
+                        data-pdf-title="<?php echo esc_attr( $title ); ?>"
+                        data-pdf-description="<?php echo esc_attr( $description ); ?>"
+
                     >
                         Preview PDF
-                    </a>
+                    </button>
+
+                        <a
+                            href="<?php echo esc_url( $pdf_url ); ?>"
+                            class="ppm-download-btn"
+                            download
+                        >
+                            Download PDF
+                        </a>
+
+                    </div>
 
                 </div>
 
@@ -187,6 +185,142 @@ function ppm_pdf_preview_shortcode() {
         <?php endforeach; ?>
 
     </div>
+
+    <!-- =========================================
+            PDF PREVIEW MODAL
+        ========================================= -->
+
+        <div
+            id="ppm-preview-modal"
+            class="ppm-preview-modal"
+            aria-hidden="true"
+        >
+
+            <!-- =====================================
+                OVERLAY
+            ====================================== -->
+
+            <div class="ppm-preview-overlay"></div>
+
+
+            <!-- =====================================
+                MODAL DIALOG
+            ====================================== -->
+
+            <div
+                class="ppm-preview-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="ppm-preview-title"
+            >
+
+
+                <!-- =================================
+                    HEADER
+                ================================== -->
+
+                <div class="ppm-preview-header">
+
+                    <div class="ppm-preview-header-content">
+
+                        <h3 id="ppm-preview-title">
+                            PDF Preview
+                        </h3>
+
+
+                        <p
+                            id="ppm-preview-description"
+                            class="ppm-preview-description"
+                        ></p>
+
+                    </div>
+
+
+                    <!-- Close button -->
+
+                    <button
+                        type="button"
+                        class="ppm-preview-close"
+                        aria-label="Close preview"
+                    >
+                        &times;
+                    </button>
+
+                </div>
+
+
+                <!-- =================================
+                    PDF PREVIEW BODY
+                ================================== -->
+
+                <div class="ppm-preview-body">
+
+                    <!-- Loading message -->
+
+                    <div class="ppm-preview-loading">
+                        Loading PDF...
+                    </div>
+
+
+                    <!-- PDF Canvas -->
+
+                    <canvas
+                        id="ppm-preview-canvas"
+                    ></canvas>
+
+                </div>
+
+
+                <!-- =================================
+                    PAGE NAVIGATION
+                ================================== -->
+
+                <div class="ppm-preview-toolbar">
+
+                    <button
+                        type="button"
+                        class="ppm-modal-prev"
+                    >
+                        Previous
+                    </button>
+
+
+                    <span class="ppm-modal-page-info">
+                        Page 1 / 2
+                    </span>
+
+
+                    <button
+                        type="button"
+                        class="ppm-modal-next"
+                    >
+                        Next
+                    </button>
+
+                </div>
+
+
+                <!-- =================================
+                    FOOTER
+                ================================== -->
+
+                <div class="ppm-preview-footer">
+
+                    <a
+                        id="ppm-modal-download"
+                        class="ppm-modal-download"
+                        href="#"
+                        download
+                    >
+                        Download PDF
+                    </a>
+
+                </div>
+
+
+            </div>
+
+        </div>
 
     <?php
 
