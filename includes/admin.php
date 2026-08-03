@@ -606,6 +606,71 @@ function ppm_admin_notices() {
 
         <?php
     }
+
+            /*
+        * Bulk deleted.
+        */
+        if (
+            'bulk_deleted' === $status
+        ) {
+
+            $deleted_count = isset(
+                $_GET['deleted_count']
+            )
+                ? absint(
+                    $_GET['deleted_count']
+                )
+                : 0;
+
+            ?>
+
+            <div class="notice notice-success is-dismissible">
+
+                <p>
+
+                    <strong>
+
+                        <?php
+
+                        printf(
+                            '%d PDF(s) deleted successfully.',
+                            $deleted_count
+                        );
+
+                        ?>
+
+                    </strong>
+
+                </p>
+
+            </div>
+
+            <?php
+        }
+
+        /*
+        * Nothing selected.
+        */
+        if (
+            'nothing_selected' === $status
+        ) {
+
+            ?>
+
+            <div class="notice notice-warning is-dismissible">
+
+                <p>
+
+                    <strong>
+                        Please select at least one PDF to delete.
+                    </strong>
+
+                </p>
+
+            </div>
+
+            <?php
+        }
 }
 
 add_action(
@@ -650,9 +715,7 @@ function ppm_admin_page() {
    PDF LIST PAGE
 ========================================================= */
 
-function ppm_render_pdf_list_page(
-    $pdfs
-) {
+function ppm_render_pdf_list_page( $pdfs ) {
 
     ?>
 
@@ -661,7 +724,6 @@ function ppm_render_pdf_list_page(
         <h1 class="wp-heading-inline">
             PDF Preview Manager
         </h1>
-
 
         <a
             href="<?php echo esc_url(
@@ -673,7 +735,6 @@ function ppm_render_pdf_list_page(
         >
             Add New PDF
         </a>
-
 
         <hr class="wp-header-end">
 
@@ -690,328 +751,576 @@ function ppm_render_pdf_list_page(
 
         <?php else : ?>
 
-            <table class="wp-list-table widefat fixed striped">
 
-                <thead>
+            <!-- ==========================================
+                 BULK DELETE FORM
+            =========================================== -->
 
-                    <tr>
+            <form
+                method="post"
+                id="ppm-bulk-delete-form"
+            >
 
-                        <!-- SERIAL NUMBER -->
+                <?php
 
-                        <th style="width:70px;">
-                            S.N.
-                        </th>
+                wp_nonce_field(
+                    'ppm_bulk_delete_action',
+                    'ppm_bulk_delete_nonce'
+                );
 
-
-                        <!-- TITLE -->
-
-                        <th>
-                            Title
-                        </th>
-
-
-                        <!-- DESCRIPTION -->
-
-                        <th>
-                            Description
-                        </th>
+                ?>
 
 
-                        <!-- PDF -->
+                <!-- ==========================================
+                     BULK ACTION BAR
+                =========================================== -->
 
-                        <th>
-                            PDF File
-                        </th>
+                <div
+                    style="
+                        margin: 15px 0;
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                    "
+                >
 
-
-                        <!-- ACTIONS -->
-
-                        <th style="width:180px;">
-                            Actions
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-
-                <tbody>
-
-                    <?php
-
-                    /*
-                     * IMPORTANT:
-                     *
-                     * This is only for displaying
-                     * serial numbers.
-                     *
-                     * It does NOT identify the record.
-                     */
-                    $serial_number = 1;
+                    <button
+                        type="submit"
+                        name="ppm_bulk_delete"
+                        value="1"
+                        class="button"
+                        style="
+                            color: #b32d2e;
+                            border-color: #b32d2e;
+                        "
+                        onclick="return ppmConfirmBulkDelete();"
+                    >
+                        Delete Selected
+                    </button>
 
 
-                    foreach (
-                        $pdfs as $pdf
-                    ) :
+                    <span
+                        id="ppm-selected-count"
+                        style="font-weight: 500;"
+                    >
+                        0 selected
+                    </span>
 
-                        if (
-                            ! is_array(
-                                $pdf
-                            )
-                        ) {
-                            continue;
-                        }
+                </div>
 
 
-                        /*
-                         * Media Library attachment ID.
-                         *
-                         * Used only to get PDF URL.
-                         */
-                        $pdf_id = isset(
-                            $pdf['id']
-                        )
-                            ? absint(
-                                $pdf['id']
-                            )
-                            : 0;
+                <!-- ==========================================
+                     PDF TABLE
+                =========================================== -->
 
+                <table
+                    class="wp-list-table widefat fixed striped"
+                >
 
-                        /*
-                         * UNIQUE UUID.
-                         *
-                         * Used for Edit/Delete.
-                         */
-                        $uid = isset(
-                            $pdf['uid']
-                        )
-                            ? sanitize_text_field(
-                                $pdf['uid']
-                            )
-                            : '';
-
-
-                        /*
-                         * Title.
-                         */
-                        $title = isset(
-                            $pdf['title']
-                        )
-                            ? $pdf['title']
-                            : '';
-
-
-                        /*
-                         * Description.
-                         */
-                        $description = isset(
-                            $pdf['description']
-                        )
-                            ? $pdf['description']
-                            : '';
-
-
-                        /*
-                         * Get PDF URL.
-                         */
-                        $pdf_url = $pdf_id
-                            ? wp_get_attachment_url(
-                                $pdf_id
-                            )
-                            : '';
-
-                        ?>
+                    <thead>
 
                         <tr>
 
-                            <!-- =====================
-                                 SERIAL NUMBER
-                            ====================== -->
+                            <!-- SELECT ALL -->
 
-                            <td>
+                            <th
+                                style="width:50px;"
+                            >
 
-                                <?php
-                                echo esc_html(
-                                    $serial_number
-                                );
-                                ?>
+                                <input
+                                    type="checkbox"
+                                    id="ppm-select-all"
+                                >
 
-                            </td>
-
-
-                            <!-- =====================
-                                 TITLE
-                            ====================== -->
-
-                            <td>
-
-                                <strong>
-
-                                    <?php
-                                    echo esc_html(
-                                        $title
-                                    );
-                                    ?>
-
-                                </strong>
-
-                            </td>
+                            </th>
 
 
-                            <!-- =====================
-                                 DESCRIPTION
-                            ====================== -->
+                            <!-- SERIAL NUMBER -->
 
-                            <td>
-
-                                <?php
-
-                                echo esc_html(
-                                    wp_trim_words(
-                                        $description,
-                                        15
-                                    )
-                                );
-
-                                ?>
-
-                            </td>
+                            <th
+                                style="width:70px;"
+                            >
+                                S.N.
+                            </th>
 
 
-                            <!-- =====================
-                                 PDF FILE
-                            ====================== -->
-
-                            <td>
-
-                                <?php if ( $pdf_url ) : ?>
-
-                                    <a
-                                        href="<?php echo esc_url(
-                                            $pdf_url
-                                        ); ?>"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        View PDF
-                                    </a>
-
-                                <?php else : ?>
-
-                                    <span>
-                                        File not found
-                                    </span>
-
-                                <?php endif; ?>
-
-                            </td>
+                            <th>
+                                Title
+                            </th>
 
 
-                            <!-- =====================
-                                 ACTIONS
-                            ====================== -->
-
-                            <td>
-
-                                <?php if ( $uid ) : ?>
+                            <th>
+                                Description
+                            </th>
 
 
-                                    <!-- EDIT -->
-
-                                    <?php
-
-                                    $edit_url = add_query_arg(
-                                        array(
-                                            'page'    => 'ppm-edit-pdf',
-                                            'pdf_uid' => $uid,
-                                        ),
-                                        admin_url(
-                                            'admin.php'
-                                        )
-                                    );
-
-                                    ?>
+                            <th>
+                                PDF File
+                            </th>
 
 
-                                    <a
-                                        href="<?php echo esc_url(
-                                            $edit_url
-                                        ); ?>"
-                                        class="button button-small"
-                                    >
-                                        Edit
-                                    </a>
-
-
-                                    <!-- DELETE -->
-
-                                    <?php
-
-                                    $delete_url = add_query_arg(
-                                        array(
-                                            'page'    => 'pdf-preview-manager',
-                                            'action'  => 'delete',
-                                            'pdf_uid' => $uid,
-                                        ),
-                                        admin_url(
-                                            'admin.php'
-                                        )
-                                    );
-
-
-                                    $delete_url = wp_nonce_url(
-                                        $delete_url,
-                                        'ppm_delete_pdf_' . $uid
-                                    );
-
-                                    ?>
-
-
-                                    <a
-                                        href="<?php echo esc_url(
-                                            $delete_url
-                                        ); ?>"
-                                        class="button button-small"
-                                        style="color:#b32d2e;"
-                                        onclick="return confirm('Are you sure you want to delete this PDF?');"
-                                    >
-                                        Delete
-                                    </a>
-
-
-                                <?php else : ?>
-
-                                    <span
-                                        style="color:#b32d2e;"
-                                    >
-                                        Missing UUID
-                                    </span>
-
-                                <?php endif; ?>
-
-                            </td>
+                            <th
+                                style="width:180px;"
+                            >
+                                Actions
+                            </th>
 
                         </tr>
 
+                    </thead>
+
+
+                    <tbody>
 
                         <?php
 
                         /*
-                         * Increase visible serial number.
+                         * Serial number starts from 1.
                          */
-                        $serial_number++;
+                        $serial_number = 1;
 
                         ?>
 
-                    <?php endforeach; ?>
 
-                </tbody>
+                        <?php foreach ( $pdfs as $pdf ) : ?>
 
-            </table>
+                            <?php
+
+                            /*
+                             * Skip invalid records.
+                             */
+                            if (
+                                ! is_array( $pdf )
+                            ) {
+                                continue;
+                            }
+
+
+                            /*
+                             * WordPress Media Library ID.
+                             *
+                             * This is ONLY used to get
+                             * the actual PDF file.
+                             */
+                            $pdf_id = isset(
+                                $pdf['id']
+                            )
+                                ? absint(
+                                    $pdf['id']
+                                )
+                                : 0;
+
+
+                            /*
+                             * Unique record UUID.
+                             *
+                             * This is what we use for
+                             * edit/delete/bulk delete.
+                             */
+                            $uid = isset(
+                                $pdf['uid']
+                            )
+                                ? sanitize_text_field(
+                                    $pdf['uid']
+                                )
+                                : '';
+
+
+                            /*
+                             * Title.
+                             */
+                            $title = isset(
+                                $pdf['title']
+                            )
+                                ? $pdf['title']
+                                : '';
+
+
+                            /*
+                             * Description.
+                             */
+                            $description = isset(
+                                $pdf['description']
+                            )
+                                ? $pdf['description']
+                                : '';
+
+
+                            /*
+                             * PDF URL.
+                             */
+                            $pdf_url = $pdf_id
+                                ? wp_get_attachment_url(
+                                    $pdf_id
+                                )
+                                : '';
+
+                            ?>
+
+
+                            <tr>
+
+
+                                <!-- =================================
+                                     CHECKBOX
+                                ================================== -->
+
+                                <td>
+
+                                    <?php if ( $uid ) : ?>
+
+                                        <input
+                                            type="checkbox"
+                                            class="ppm-pdf-checkbox"
+                                            name="ppm_selected_uids[]"
+                                            value="<?php echo esc_attr(
+                                                $uid
+                                            ); ?>"
+                                        >
+
+                                    <?php endif; ?>
+
+                                </td>
+
+
+                                <!-- =================================
+                                     SERIAL NUMBER
+                                ================================== -->
+
+                                <td>
+
+                                    <?php
+
+                                    echo esc_html(
+                                        $serial_number
+                                    );
+
+                                    ?>
+
+                                </td>
+
+
+                                <!-- =================================
+                                     TITLE
+                                ================================== -->
+
+                                <td>
+
+                                    <strong>
+
+                                        <?php
+
+                                        echo esc_html(
+                                            $title
+                                        );
+
+                                        ?>
+
+                                    </strong>
+
+                                </td>
+
+
+                                <!-- =================================
+                                     DESCRIPTION
+                                ================================== -->
+
+                                <td>
+
+                                    <?php
+
+                                    echo esc_html(
+                                        wp_trim_words(
+                                            $description,
+                                            15
+                                        )
+                                    );
+
+                                    ?>
+
+                                </td>
+
+
+                                <!-- =================================
+                                     PDF
+                                ================================== -->
+
+                                <td>
+
+                                    <?php if ( $pdf_url ) : ?>
+
+                                        <a
+                                            href="<?php echo esc_url(
+                                                $pdf_url
+                                            ); ?>"
+                                            target="_blank"
+                                        >
+                                            View PDF
+                                        </a>
+
+                                    <?php else : ?>
+
+                                        <span>
+                                            File not found
+                                        </span>
+
+                                    <?php endif; ?>
+
+                                </td>
+
+
+                                <!-- =================================
+                                     ACTIONS
+                                ================================== -->
+
+                                <td>
+
+                                    <?php if ( $uid ) : ?>
+
+
+                                        <!-- EDIT -->
+
+                                        <?php
+
+                                        $edit_url = add_query_arg(
+                                            array(
+                                                'page'    => 'ppm-edit-pdf',
+                                                'pdf_uid' => $uid,
+                                            ),
+                                            admin_url(
+                                                'admin.php'
+                                            )
+                                        );
+
+                                        ?>
+
+
+                                        <a
+                                            href="<?php echo esc_url(
+                                                $edit_url
+                                            ); ?>"
+                                            class="button button-small"
+                                        >
+                                            Edit
+                                        </a>
+
+
+                                        <!-- DELETE -->
+
+                                        <?php
+
+                                        $delete_url = add_query_arg(
+                                            array(
+                                                'page'    => 'pdf-preview-manager',
+                                                'action'  => 'delete',
+                                                'pdf_uid' => $uid,
+                                            ),
+                                            admin_url(
+                                                'admin.php'
+                                            )
+                                        );
+
+
+                                        $delete_url = wp_nonce_url(
+                                            $delete_url,
+                                            'ppm_delete_pdf_' . $uid
+                                        );
+
+                                        ?>
+
+
+                                        <a
+                                            href="<?php echo esc_url(
+                                                $delete_url
+                                            ); ?>"
+                                            class="button button-small"
+                                            style="
+                                                color:#b32d2e;
+                                            "
+                                            onclick="
+                                                return confirm(
+                                                    'Are you sure you want to delete this PDF?'
+                                                );
+                                            "
+                                        >
+                                            Delete
+                                        </a>
+
+
+                                    <?php endif; ?>
+
+                                </td>
+
+                            </tr>
+
+
+                            <?php
+
+                            /*
+                             * Increase serial number.
+                             */
+                            $serial_number++;
+
+                            ?>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </form>
 
         <?php endif; ?>
 
     </div>
+
+
+    <!-- ==============================================
+         JAVASCRIPT
+    =============================================== -->
+
+    <script>
+
+        document.addEventListener(
+            'DOMContentLoaded',
+            function () {
+
+                const selectAll =
+                    document.getElementById(
+                        'ppm-select-all'
+                    );
+
+                const checkboxes =
+                    document.querySelectorAll(
+                        '.ppm-pdf-checkbox'
+                    );
+
+                const selectedCount =
+                    document.getElementById(
+                        'ppm-selected-count'
+                    );
+
+
+                /*
+                 * Update selected count.
+                 */
+                function updateSelectedCount() {
+
+                    const selected =
+                        document.querySelectorAll(
+                            '.ppm-pdf-checkbox:checked'
+                        ).length;
+
+
+                    if ( selectedCount ) {
+
+                        selectedCount.textContent =
+                            selected + ' selected';
+
+                    }
+
+
+                    /*
+                     * Update Select All checkbox.
+                     */
+                    if ( selectAll ) {
+
+                        selectAll.checked =
+                            checkboxes.length > 0 &&
+                            selected === checkboxes.length;
+
+                    }
+
+                }
+
+
+                /*
+                 * Select All.
+                 */
+                if ( selectAll ) {
+
+                    selectAll.addEventListener(
+                        'change',
+                        function () {
+
+                            checkboxes.forEach(
+                                function (checkbox) {
+
+                                    checkbox.checked =
+                                        selectAll.checked;
+
+                                }
+                            );
+
+
+                            updateSelectedCount();
+
+                        }
+                    );
+
+                }
+
+
+                /*
+                 * Individual checkbox.
+                 */
+                checkboxes.forEach(
+                    function (checkbox) {
+
+                        checkbox.addEventListener(
+                            'change',
+                            updateSelectedCount
+                        );
+
+                    }
+                );
+
+
+                updateSelectedCount();
+
+            }
+        );
+
+
+        /*
+         * Confirm bulk delete.
+         */
+        function ppmConfirmBulkDelete() {
+
+            const selected =
+                document.querySelectorAll(
+                    '.ppm-pdf-checkbox:checked'
+                ).length;
+
+
+            /*
+             * Don't submit if nothing
+             * is selected.
+             */
+            if ( selected === 0 ) {
+
+                alert(
+                    'Please select at least one PDF to delete.'
+                );
+
+                return false;
+
+            }
+
+
+            /*
+             * Confirmation.
+             */
+            return confirm(
+                'Are you sure you want to delete ' +
+                selected +
+                ' selected PDF(s)?'
+            );
+
+        }
+
+    </script>
 
     <?php
 }
@@ -2094,4 +2403,240 @@ function ppm_delete_pdf() {
 add_action(
     'admin_init',
     'ppm_delete_pdf'
+);
+
+
+/* =========================================================
+   BULK DELETE PDF RECORDS
+========================================================= */
+
+function ppm_bulk_delete_pdf() {
+
+    /*
+     * Only run when the bulk delete form
+     * has been submitted.
+     */
+    if (
+        ! isset(
+            $_POST['ppm_bulk_delete']
+        )
+    ) {
+        return;
+    }
+
+
+    /*
+     * Permission check.
+     */
+    if (
+        ! current_user_can(
+            'manage_options'
+        )
+    ) {
+
+        wp_die(
+            'You do not have permission to delete PDFs.'
+        );
+
+    }
+
+
+    /*
+     * Verify nonce.
+     */
+    if (
+        ! isset(
+            $_POST['ppm_bulk_delete_nonce']
+        ) ||
+        ! wp_verify_nonce(
+            sanitize_text_field(
+                wp_unslash(
+                    $_POST['ppm_bulk_delete_nonce']
+                )
+            ),
+            'ppm_bulk_delete_action'
+        )
+    ) {
+
+        wp_die(
+            'Security verification failed.'
+        );
+
+    }
+
+
+    /*
+     * Get selected UIDs.
+     */
+    $selected_uids = isset(
+        $_POST['ppm_selected_uids']
+    )
+        ? (array) $_POST['ppm_selected_uids']
+        : array();
+
+
+    /*
+     * Nothing selected.
+     */
+    if (
+        empty( $selected_uids )
+    ) {
+
+        ppm_redirect_with_message(
+            'nothing_selected'
+        );
+
+        return;
+    }
+
+
+    /*
+     * Sanitize UIDs.
+     */
+    $selected_uids = array_map(
+        'sanitize_text_field',
+        array_map(
+            'wp_unslash',
+            $selected_uids
+        )
+    );
+
+
+    /*
+     * Remove duplicates.
+     */
+    $selected_uids = array_unique(
+        $selected_uids
+    );
+
+
+    /*
+     * Get existing PDFs.
+     */
+    $pdfs = get_option(
+        'ppm_pdf_data',
+        array()
+    );
+
+
+    /*
+     * Make sure array.
+     */
+    if (
+        ! is_array( $pdfs )
+    ) {
+
+        $pdfs = array();
+
+    }
+
+
+    /*
+     * Store remaining PDFs.
+     */
+    $remaining_pdfs = array();
+
+
+    /*
+     * Count deleted records.
+     */
+    $deleted_count = 0;
+
+
+    /*
+     * Loop through every saved record.
+     */
+    foreach (
+        $pdfs as $pdf
+    ) {
+
+        /*
+         * Invalid record.
+         */
+        if (
+            ! is_array( $pdf )
+        ) {
+
+            $remaining_pdfs[] = $pdf;
+
+            continue;
+
+        }
+
+
+        /*
+         * Get UID.
+         */
+        $uid = isset(
+            $pdf['uid']
+        )
+            ? (string) $pdf['uid']
+            : '';
+
+
+        /*
+         * If this UID was selected,
+         * DO NOT add it to remaining records.
+         */
+        if (
+            $uid &&
+            in_array(
+                $uid,
+                $selected_uids,
+                true
+            )
+        ) {
+
+            $deleted_count++;
+
+            continue;
+
+        }
+
+
+        /*
+         * Keep this record.
+         */
+        $remaining_pdfs[] = $pdf;
+
+    }
+
+
+    /*
+     * Save remaining records.
+     */
+    update_option(
+        'ppm_pdf_data',
+        array_values(
+            $remaining_pdfs
+        )
+    );
+
+
+    /*
+     * Redirect.
+     */
+    $redirect_url = add_query_arg(
+        array(
+            'page'          => 'pdf-preview-manager',
+            'ppm_status'    => 'bulk_deleted',
+            'deleted_count' => $deleted_count,
+        ),
+        admin_url(
+            'admin.php'
+        )
+    );
+
+
+    wp_safe_redirect(
+        $redirect_url
+    );
+
+    exit;
+}
+
+add_action(
+    'admin_init',
+    'ppm_bulk_delete_pdf',
+    1
 );
