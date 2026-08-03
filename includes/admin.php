@@ -11,9 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function ppm_register_admin_menu() {
 
-    /*
-     * Main menu
-     */
+    // Main menu
     add_menu_page(
         'PDF Preview Manager',
         'PDF Preview',
@@ -25,9 +23,7 @@ function ppm_register_admin_menu() {
     );
 
 
-    /*
-     * All PDFs
-     */
+    // All PDFs
     add_submenu_page(
         'pdf-preview-manager',
         'All PDFs',
@@ -38,9 +34,7 @@ function ppm_register_admin_menu() {
     );
 
 
-    /*
-     * Add New PDF
-     */
+    // Add New PDF
     add_submenu_page(
         'pdf-preview-manager',
         'Add New PDF',
@@ -51,11 +45,7 @@ function ppm_register_admin_menu() {
     );
 
 
-    /*
-     * Edit PDF
-     *
-     * Hidden submenu.
-     */
+    // Edit PDF - hidden submenu
     add_submenu_page(
         null,
         'Edit PDF',
@@ -73,13 +63,13 @@ add_action(
 
 
 /* =========================================================
-   MIGRATE OLD PDF RECORDS
+   MIGRATE OLD RECORDS
 ========================================================= */
 
 /**
- * Add unique UID to old PDF records.
+ * Add UUID to old PDF records.
  *
- * Old records may only have:
+ * Old records may have:
  *
  * id
  * title
@@ -88,31 +78,20 @@ add_action(
  * This adds:
  *
  * uid
- *
- * to every old record.
  */
 function ppm_migrate_pdf_uids() {
 
-    /*
-     * Only administrators need this migration.
-     */
     if ( ! current_user_can( 'manage_options' ) ) {
         return;
     }
 
 
-    /*
-     * Get PDFs.
-     */
     $pdfs = get_option(
         'ppm_pdf_data',
         array()
     );
 
 
-    /*
-     * Make sure it is an array.
-     */
     if ( ! is_array( $pdfs ) ) {
         return;
     }
@@ -120,28 +99,18 @@ function ppm_migrate_pdf_uids() {
 
     $changed = false;
 
-
-    /*
-     * Track existing UIDs.
-     *
-     * This prevents duplicate UIDs.
-     */
     $existing_uids = array();
 
 
     foreach ( $pdfs as &$pdf ) {
 
-        /*
-         * Skip invalid records.
-         */
         if ( ! is_array( $pdf ) ) {
             continue;
         }
 
 
         /*
-         * If UID already exists and is valid,
-         * keep it.
+         * Keep existing UUID.
          */
         if ( ! empty( $pdf['uid'] ) ) {
 
@@ -152,7 +121,7 @@ function ppm_migrate_pdf_uids() {
 
 
         /*
-         * Generate unique UID.
+         * Generate UUID.
          */
         do {
 
@@ -167,17 +136,9 @@ function ppm_migrate_pdf_uids() {
         );
 
 
-        /*
-         * Save UID.
-         */
         $pdf['uid'] = $new_uid;
 
-
-        /*
-         * Track UID.
-         */
         $existing_uids[] = $new_uid;
-
 
         $changed = true;
     }
@@ -211,9 +172,6 @@ add_action(
 
 function ppm_enqueue_admin_scripts() {
 
-    /*
-     * Make sure this is one of our pages.
-     */
     if ( ! isset( $_GET['page'] ) ) {
         return;
     }
@@ -224,9 +182,6 @@ function ppm_enqueue_admin_scripts() {
     );
 
 
-    /*
-     * Pages where Media Library is needed.
-     */
     $allowed_pages = array(
         'pdf-preview-manager',
         'ppm-add-pdf',
@@ -252,7 +207,7 @@ function ppm_enqueue_admin_scripts() {
 
 
     /*
-     * Load admin JavaScript.
+     * Load custom JS.
      */
     wp_enqueue_script(
         'ppm-admin-script',
@@ -276,15 +231,19 @@ add_action(
 function ppm_save_pdf() {
 
     /*
-     * Make sure our form was submitted.
+     * Only run when our form is submitted.
      */
-    if ( ! isset( $_POST['ppm_pdf_id'] ) ) {
+    if (
+        ! isset(
+            $_POST['ppm_pdf_id']
+        )
+    ) {
         return;
     }
 
 
     /*
-     * Permission check.
+     * Permission.
      */
     if (
         ! current_user_can(
@@ -312,7 +271,11 @@ function ppm_save_pdf() {
 
 
     /*
-     * Get PDF attachment ID.
+     * PDF attachment ID.
+     *
+     * This is the WordPress Media Library ID.
+     *
+     * It is NOT used for Edit/Delete identification.
      */
     $pdf_id = absint(
         $_POST['ppm_pdf_id']
@@ -320,7 +283,7 @@ function ppm_save_pdf() {
 
 
     /*
-     * Get title.
+     * Title.
      */
     $title = isset(
         $_POST['ppm_pdf_title']
@@ -334,7 +297,7 @@ function ppm_save_pdf() {
 
 
     /*
-     * Get description.
+     * Description.
      */
     $description = isset(
         $_POST['ppm_pdf_description']
@@ -348,7 +311,7 @@ function ppm_save_pdf() {
 
 
     /*
-     * PDF must be selected.
+     * PDF required.
      */
     if ( ! $pdf_id ) {
 
@@ -379,7 +342,7 @@ function ppm_save_pdf() {
 
 
     /*
-     * Make sure it is actually a PDF.
+     * Must be PDF.
      */
     if (
         'application/pdf' !==
@@ -395,7 +358,7 @@ function ppm_save_pdf() {
 
 
     /*
-     * Get existing records.
+     * Get existing PDFs.
      */
     $pdfs = get_option(
         'ppm_pdf_data',
@@ -403,20 +366,13 @@ function ppm_save_pdf() {
     );
 
 
-    /*
-     * Make sure array.
-     */
     if ( ! is_array( $pdfs ) ) {
         $pdfs = array();
     }
 
 
     /*
-     * Generate UNIQUE record UID.
-     *
-     * IMPORTANT:
-     *
-     * This is NOT the Media Library ID.
+     * Generate unique UUID.
      */
     do {
 
@@ -424,9 +380,11 @@ function ppm_save_pdf() {
 
         $uid_exists = false;
 
+
         foreach ( $pdfs as $existing_pdf ) {
 
             if (
+                is_array( $existing_pdf ) &&
                 isset(
                     $existing_pdf['uid']
                 ) &&
@@ -443,7 +401,7 @@ function ppm_save_pdf() {
 
 
     /*
-     * Add new record.
+     * Add PDF record.
      */
     $pdfs[] = array(
 
@@ -453,7 +411,7 @@ function ppm_save_pdf() {
         'uid' => $uid,
 
         /*
-         * WordPress attachment ID.
+         * WordPress Media Library attachment ID.
          */
         'id' => $pdf_id,
 
@@ -505,7 +463,9 @@ function ppm_redirect_with_message(
             'page'       => 'pdf-preview-manager',
             'ppm_status' => $status,
         ),
-        admin_url( 'admin.php' )
+        admin_url(
+            'admin.php'
+        )
     );
 
 
@@ -538,12 +498,11 @@ function ppm_admin_notices() {
 
 
     /*
-     * Success.
+     * Saved.
      */
     if (
         'success' === $status
     ) {
-
         ?>
 
         <div class="notice notice-success is-dismissible">
@@ -566,7 +525,6 @@ function ppm_admin_notices() {
     if (
         'error' === $status
     ) {
-
         ?>
 
         <div class="notice notice-error is-dismissible">
@@ -590,7 +548,6 @@ function ppm_admin_notices() {
     if (
         'updated' === $status
     ) {
-
         ?>
 
         <div class="notice notice-success is-dismissible">
@@ -613,14 +570,13 @@ function ppm_admin_notices() {
     if (
         'deleted' === $status
     ) {
-
         ?>
 
         <div class="notice notice-success is-dismissible">
 
             <p>
                 <strong>
-                    PDF deleted successfully.
+                    PDF deleted successfully!
                 </strong>
             </p>
 
@@ -636,7 +592,6 @@ function ppm_admin_notices() {
     if (
         'not_found' === $status
     ) {
-
         ?>
 
         <div class="notice notice-warning is-dismissible">
@@ -666,36 +621,23 @@ add_action(
 function ppm_admin_page() {
 
     /*
-     * Get PDFs.
-     */
-    $pdfs = get_option(
-        'ppm_pdf_data',
-        array()
-    );
-
-
-    /*
-     * Make sure array.
-     */
-    if ( ! is_array( $pdfs ) ) {
-        $pdfs = array();
-    }
-
-
-    /*
-     * Always make sure old records
-     * have UIDs.
+     * Make sure old records have UUIDs.
      */
     ppm_migrate_pdf_uids();
 
 
     /*
-     * Get fresh data after migration.
+     * Get fresh data.
      */
     $pdfs = get_option(
         'ppm_pdf_data',
         array()
     );
+
+
+    if ( ! is_array( $pdfs ) ) {
+        $pdfs = array();
+    }
 
 
     ppm_render_pdf_list_page(
@@ -754,21 +696,35 @@ function ppm_render_pdf_list_page(
 
                     <tr>
 
-                        <th style="width:60px;">
-                            ID
+                        <!-- SERIAL NUMBER -->
+
+                        <th style="width:70px;">
+                            S.N.
                         </th>
+
+
+                        <!-- TITLE -->
 
                         <th>
                             Title
                         </th>
 
+
+                        <!-- DESCRIPTION -->
+
                         <th>
                             Description
                         </th>
 
+
+                        <!-- PDF -->
+
                         <th>
                             PDF File
                         </th>
+
+
+                        <!-- ACTIONS -->
 
                         <th style="width:180px;">
                             Actions
@@ -781,19 +737,36 @@ function ppm_render_pdf_list_page(
 
                 <tbody>
 
-                    <?php foreach ( $pdfs as $pdf ) : ?>
+                    <?php
 
-                        <?php
+                    /*
+                     * IMPORTANT:
+                     *
+                     * This is only for displaying
+                     * serial numbers.
+                     *
+                     * It does NOT identify the record.
+                     */
+                    $serial_number = 1;
+
+
+                    foreach (
+                        $pdfs as $pdf
+                    ) :
 
                         if (
-                            ! is_array( $pdf )
+                            ! is_array(
+                                $pdf
+                            )
                         ) {
                             continue;
                         }
 
 
                         /*
-                         * WordPress attachment ID.
+                         * Media Library attachment ID.
+                         *
+                         * Used only to get PDF URL.
                          */
                         $pdf_id = isset(
                             $pdf['id']
@@ -805,7 +778,9 @@ function ppm_render_pdf_list_page(
 
 
                         /*
-                         * UNIQUE RECORD UID.
+                         * UNIQUE UUID.
+                         *
+                         * Used for Edit/Delete.
                          */
                         $uid = isset(
                             $pdf['uid']
@@ -837,7 +812,7 @@ function ppm_render_pdf_list_page(
 
 
                         /*
-                         * PDF URL.
+                         * Get PDF URL.
                          */
                         $pdf_url = $pdf_id
                             ? wp_get_attachment_url(
@@ -847,23 +822,26 @@ function ppm_render_pdf_list_page(
 
                         ?>
 
-
                         <tr>
 
-                            <!-- ID -->
+                            <!-- =====================
+                                 SERIAL NUMBER
+                            ====================== -->
 
                             <td>
 
                                 <?php
                                 echo esc_html(
-                                    $pdf_id
+                                    $serial_number
                                 );
                                 ?>
 
                             </td>
 
 
-                            <!-- TITLE -->
+                            <!-- =====================
+                                 TITLE
+                            ====================== -->
 
                             <td>
 
@@ -880,7 +858,9 @@ function ppm_render_pdf_list_page(
                             </td>
 
 
-                            <!-- DESCRIPTION -->
+                            <!-- =====================
+                                 DESCRIPTION
+                            ====================== -->
 
                             <td>
 
@@ -898,7 +878,9 @@ function ppm_render_pdf_list_page(
                             </td>
 
 
-                            <!-- PDF -->
+                            <!-- =====================
+                                 PDF FILE
+                            ====================== -->
 
                             <td>
 
@@ -909,6 +891,7 @@ function ppm_render_pdf_list_page(
                                             $pdf_url
                                         ); ?>"
                                         target="_blank"
+                                        rel="noopener noreferrer"
                                     >
                                         View PDF
                                     </a>
@@ -924,19 +907,19 @@ function ppm_render_pdf_list_page(
                             </td>
 
 
-                            <!-- ACTIONS -->
+                            <!-- =====================
+                                 ACTIONS
+                            ====================== -->
 
                             <td>
 
                                 <?php if ( $uid ) : ?>
 
 
+                                    <!-- EDIT -->
+
                                     <?php
-                                    /*
-                                     * EDIT URL
-                                     *
-                                     * Uses UID.
-                                     */
+
                                     $edit_url = add_query_arg(
                                         array(
                                             'page'    => 'ppm-edit-pdf',
@@ -946,6 +929,7 @@ function ppm_render_pdf_list_page(
                                             'admin.php'
                                         )
                                     );
+
                                     ?>
 
 
@@ -959,12 +943,10 @@ function ppm_render_pdf_list_page(
                                     </a>
 
 
+                                    <!-- DELETE -->
+
                                     <?php
-                                    /*
-                                     * DELETE URL
-                                     *
-                                     * Uses UID.
-                                     */
+
                                     $delete_url = add_query_arg(
                                         array(
                                             'page'    => 'pdf-preview-manager',
@@ -977,13 +959,11 @@ function ppm_render_pdf_list_page(
                                     );
 
 
-                                    /*
-                                     * Add nonce.
-                                     */
                                     $delete_url = wp_nonce_url(
                                         $delete_url,
                                         'ppm_delete_pdf_' . $uid
                                     );
+
                                     ?>
 
 
@@ -1004,7 +984,7 @@ function ppm_render_pdf_list_page(
                                     <span
                                         style="color:#b32d2e;"
                                     >
-                                        Missing UID
+                                        Missing UUID
                                     </span>
 
                                 <?php endif; ?>
@@ -1012,6 +992,16 @@ function ppm_render_pdf_list_page(
                             </td>
 
                         </tr>
+
+
+                        <?php
+
+                        /*
+                         * Increase visible serial number.
+                         */
+                        $serial_number++;
+
+                        ?>
 
                     <?php endforeach; ?>
 
@@ -1055,6 +1045,7 @@ function ppm_add_pdf_page() {
 
 
             <table class="form-table">
+
 
                 <!-- TITLE -->
 
@@ -1187,7 +1178,7 @@ function ppm_add_pdf_page() {
 function ppm_edit_pdf_page() {
 
     /*
-     * Get UNIQUE RECORD UID.
+     * Get UUID from URL.
      */
     $pdf_uid = isset(
         $_GET['pdf_uid']
@@ -1201,12 +1192,12 @@ function ppm_edit_pdf_page() {
 
 
     /*
-     * UID required.
+     * UUID required.
      */
     if ( empty( $pdf_uid ) ) {
 
         echo '<div class="notice notice-error">';
-        echo '<p>PDF record ID is missing.</p>';
+        echo '<p>PDF record UUID is missing.</p>';
         echo '</div>';
 
         return;
@@ -1228,15 +1219,19 @@ function ppm_edit_pdf_page() {
 
 
     /*
-     * Find PDF using UID.
+     * Find record using UUID.
      */
     $selected_pdf = null;
 
 
-    foreach ( $pdfs as $pdf ) {
+    foreach (
+        $pdfs as $pdf
+    ) {
 
         if (
-            ! is_array( $pdf )
+            ! is_array(
+                $pdf
+            )
         ) {
             continue;
         }
@@ -1260,7 +1255,7 @@ function ppm_edit_pdf_page() {
 
 
     /*
-     * PDF not found.
+     * Record not found.
      */
     if ( ! $selected_pdf ) {
 
@@ -1273,7 +1268,7 @@ function ppm_edit_pdf_page() {
 
 
     /*
-     * WordPress attachment ID.
+     * Media Library attachment ID.
      */
     $current_pdf_id = absint(
         $selected_pdf['id']
@@ -1289,7 +1284,7 @@ function ppm_edit_pdf_page() {
 
 
     /*
-     * PDF filename.
+     * Get filename.
      */
     $current_pdf_path = get_attached_file(
         $current_pdf_id
@@ -1299,7 +1294,9 @@ function ppm_edit_pdf_page() {
     $current_pdf_filename = '';
 
 
-    if ( $current_pdf_path ) {
+    if (
+        $current_pdf_path
+    ) {
 
         $current_pdf_filename = basename(
             $current_pdf_path
@@ -1308,7 +1305,7 @@ function ppm_edit_pdf_page() {
 
 
     /*
-     * Fallback.
+     * Fallback to attachment title.
      */
     if (
         ! $current_pdf_filename
@@ -1363,7 +1360,7 @@ function ppm_edit_pdf_page() {
 
             <!--
                 IMPORTANT:
-                Store UID, NOT attachment ID.
+                UUID identifies the record.
             -->
 
             <input
@@ -1509,6 +1506,7 @@ function ppm_edit_pdf_page() {
                                         $current_pdf_url
                                     ); ?>"
                                     target="_blank"
+                                    rel="noopener noreferrer"
                                     class="button"
                                 >
                                     View Current PDF
@@ -1570,9 +1568,8 @@ function ppm_edit_pdf_page() {
 
 
                         <!--
-                            Attachment ID is still used here
-                            because this field represents
-                            the actual Media Library file.
+                            This is still the Media Library ID.
+                            It is NOT the record identifier.
                         -->
 
                         <input
@@ -1631,7 +1628,7 @@ function ppm_edit_pdf_page() {
 function ppm_update_pdf() {
 
     /*
-     * Only run for our update form.
+     * Only run for our edit form.
      */
     if (
         ! isset(
@@ -1671,7 +1668,7 @@ function ppm_update_pdf() {
 
 
     /*
-     * Get UNIQUE record UID.
+     * Get UUID.
      */
     $pdf_uid = sanitize_text_field(
         wp_unslash(
@@ -1681,7 +1678,7 @@ function ppm_update_pdf() {
 
 
     /*
-     * Get new attachment ID.
+     * Get Media Library attachment ID.
      */
     $new_pdf_id = isset(
         $_POST['ppm_pdf_id']
@@ -1721,9 +1718,11 @@ function ppm_update_pdf() {
 
 
     /*
-     * UID required.
+     * UUID required.
      */
-    if ( empty( $pdf_uid ) ) {
+    if (
+        empty( $pdf_uid )
+    ) {
 
         ppm_redirect_with_message(
             'not_found'
@@ -1736,7 +1735,9 @@ function ppm_update_pdf() {
     /*
      * PDF required.
      */
-    if ( ! $new_pdf_id ) {
+    if (
+        ! $new_pdf_id
+    ) {
 
         ppm_redirect_with_message(
             'error'
@@ -1754,7 +1755,9 @@ function ppm_update_pdf() {
     );
 
 
-    if ( ! $attachment ) {
+    if (
+        ! $attachment
+    ) {
 
         ppm_redirect_with_message(
             'error'
@@ -1765,7 +1768,7 @@ function ppm_update_pdf() {
 
 
     /*
-     * Make sure PDF.
+     * Verify PDF.
      */
     if (
         'application/pdf' !==
@@ -1781,7 +1784,7 @@ function ppm_update_pdf() {
 
 
     /*
-     * Get saved records.
+     * Get saved PDFs.
      */
     $pdfs = get_option(
         'ppm_pdf_data',
@@ -1789,23 +1792,29 @@ function ppm_update_pdf() {
     );
 
 
-    if ( ! is_array( $pdfs ) ) {
+    if (
+        ! is_array(
+            $pdfs
+        )
+    ) {
         $pdfs = array();
     }
 
 
     /*
-     * Find record by UID.
+     * Find record by UUID.
      */
     $found = false;
 
 
     foreach (
-        $pdfs as $index => &$pdf
+        $pdfs as &$pdf
     ) {
 
         if (
-            ! is_array( $pdf )
+            ! is_array(
+                $pdf
+            )
         ) {
             continue;
         }
@@ -1822,27 +1831,31 @@ function ppm_update_pdf() {
         ) {
 
             /*
-             * Update attachment.
+             * Update Media Library ID.
              */
-            $pdf['id'] = $new_pdf_id;
+            $pdf['id'] =
+                $new_pdf_id;
 
 
             /*
              * Update title.
              */
-            $pdf['title'] = $title;
+            $pdf['title'] =
+                $title;
 
 
             /*
              * Update description.
              */
-            $pdf['description'] = $description;
+            $pdf['description'] =
+                $description;
 
 
             /*
-             * Preserve UID.
+             * Keep UUID unchanged.
              */
-            $pdf['uid'] = $pdf_uid;
+            $pdf['uid'] =
+                $pdf_uid;
 
 
             $found = true;
@@ -1858,7 +1871,9 @@ function ppm_update_pdf() {
     /*
      * Record not found.
      */
-    if ( ! $found ) {
+    if (
+        ! $found
+    ) {
 
         ppm_redirect_with_message(
             'not_found'
@@ -1914,7 +1929,7 @@ function ppm_delete_pdf() {
 
 
     /*
-     * Get UNIQUE record UID.
+     * Get UUID.
      */
     $pdf_uid = isset(
         $_GET['pdf_uid']
@@ -1928,7 +1943,7 @@ function ppm_delete_pdf() {
 
 
     /*
-     * UID required.
+     * UUID required.
      */
     if (
         empty( $pdf_uid )
@@ -1969,18 +1984,17 @@ function ppm_delete_pdf() {
     );
 
 
-    /*
-     * Make sure array.
-     */
     if (
-        ! is_array( $pdfs )
+        ! is_array(
+            $pdfs
+        )
     ) {
         $pdfs = array();
     }
 
 
     /*
-     * Find exact record.
+     * Find exact record using UUID.
      */
     $found = false;
 
@@ -1990,7 +2004,9 @@ function ppm_delete_pdf() {
     ) {
 
         if (
-            ! is_array( $pdf )
+            ! is_array(
+                $pdf
+            )
         ) {
             continue;
         }
@@ -1999,8 +2015,14 @@ function ppm_delete_pdf() {
         /*
          * IMPORTANT:
          *
-         * Delete ONLY the record
-         * matching this UID.
+         * We DO NOT compare:
+         *
+         * $pdf['id']
+         *
+         * We compare:
+         *
+         * $pdf['uid']
+         *
          */
         if (
             isset(
@@ -2012,6 +2034,9 @@ function ppm_delete_pdf() {
             )
         ) {
 
+            /*
+             * Delete ONLY this record.
+             */
             unset(
                 $pdfs[ $index ]
             );
@@ -2019,19 +2044,17 @@ function ppm_delete_pdf() {
 
             $found = true;
 
-
-            /*
-             * Stop after exact match.
-             */
             break;
         }
     }
 
 
     /*
-     * Not found.
+     * Record not found.
      */
-    if ( ! $found ) {
+    if (
+        ! $found
+    ) {
 
         ppm_redirect_with_message(
             'not_found'
